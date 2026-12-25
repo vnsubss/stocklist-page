@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stocklist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lCpkuPXpgNdvUkVESljarNBx12auhWv4ZVbp6yeiIrc='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Stocklist">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font-family:"Aptos Narrow","Arial Narrow",Arial,sans-serif;font-size:13px;line-height:1.25;color:#1c1c1c;background:#fff}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #2b6cb0;outline-offset:1px}
+[hidden]{display:none!important}
+#top{flex:none;padding:10px 16px 0;border-bottom:1px solid #c9ced3}
+.line{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:600}
+#asof{font-size:15px;font-weight:600}
+.dim{color:#5a6067}
+#asof b{letter-spacing:.02em;font-weight:700}#asof.live b{color:#0a6b2d}#asof.late b{color:#a14a00}#sub{color:#8a5300;font-weight:600}#sub:empty{display:none}#dates b{color:#1c1c1c;font-weight:600}
+.btn{background:#fff;border:1px solid #8b939b;border-radius:3px;padding:4px 11px}
+.btn:hover{background:#eef1f4}a.btn{color:inherit;text-decoration:none;text-align:center;display:inline-block}a.btn.main{color:#fff}a.btn.main:not([href]){background:#8b939b;border-color:#8b939b}#mg{font-weight:600;border:1.5px solid #2b3a4a}#job{font-weight:600;color:#235a97}#job:empty{display:none}#job.ok{color:#0a6b2d}#job.late{color:#8a5300}.btn:disabled{color:#8b939b;cursor:default;background:#fff}
+.main{background:#2b3a4a;border-color:#2b3a4a;color:#fff}.main:hover{background:#3b4d60}.main:disabled{background:#8b939b;border-color:#8b939b;color:#fff}
+#msg{color:#8a5300;font-weight:600}#msg.ok{color:#0a6b2d}
+.push{margin-left:auto}
+#bench{float:right;margin:-3px 0 0 18px}#bench table{width:auto;font-size:12.5px}#bench th,#bench td{position:static;height:14px;padding:0 0 0 11px;border:0;box-shadow:none;background:none;line-height:14px;text-align:right;font-weight:400}
+#bench th{color:#5a6067;font-size:11px}#bench td:first-child{text-align:left;padding-left:0;font-weight:600}#head{flex-wrap:nowrap}#head>*{flex:none}#head #asof,#head #msg,#head #job{flex:0 1 auto;min-width:0}
+#tabs{margin-top:7px}#show button{padding:4px 12px}#show .dot{margin-right:5px}#pfL{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}#pfL input{margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.6px solid #2b3a4a;background:#fff;vertical-align:-1px;box-sizing:border-box}.dot.on{background:#2b3a4a}
+.dot.next{border-style:dashed;border-color:#a14a00}.dot.next.on{background:#d98a3d}.dot.sent{border-color:#a14a00;background:linear-gradient(90deg,#d98a3d 50%,#fff 50%)}
+#show button[aria-pressed=true] .dot{border-color:#fff;background:#fff}
+.mark{border:0;background:none;padding:4px 6px 4px 5px;margin:0 1px 0 -6px;border-radius:3px}.mark:hover:enabled{background:#cfd6dc}.mark:disabled{cursor:default}
+tr.pf td:first-child{background:#eaf1f8}tr.pf .who{font-weight:600}
+.fold{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}.fold i{display:inline-block;width:13px;font-style:normal;color:#5a6067}tr.pk{cursor:pointer}tr.sec.pk td{background:#dbe3eb}.cov{font-weight:400;font-size:10.5px;color:#5a6067}.few{opacity:.6}tr.sec.ix td{background:#f1f4f7;font-weight:500}.by tr.ix td:first-child{padding-left:29px}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:#fff6e8;border-top:1px solid #d0a868}#barT{font-weight:600}
+#fx{display:contents}.ph,.tog.ph,#more,#warn{display:none}.solo #tog{margin-left:auto}
+.filters{padding:7px 0}
+.filters input,.filters select,dialog input,dialog select{border:1px solid #8b939b;border-radius:3px;padding:4px 7px;background:#fff}
+#q{width:165px}
+.link{border:0;background:none;color:#235a97;text-decoration:underline;padding:4px 2px}
+.tog{display:inline-flex;border:1px solid #8b939b;border-radius:3px;overflow:hidden}
+.tog button{border:0;border-left:1px solid #8b939b;background:#fff;padding:4px 10px}.tog button:first-child{border-left:0}
+.tog button[aria-pressed=true]{background:#2b3a4a;color:#fff}
+#wrap{flex:1 1 0;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:0 0 20px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:0 7px;height:27px;text-align:right;white-space:nowrap;background:#fff}
+td{border-bottom:1px solid #e9ebed}
+th{position:sticky;top:0;z-index:2;padding:0;height:auto;vertical-align:bottom;font-weight:600;border-bottom:1.5px solid #444;box-shadow:0 -3px 0 #fff}
+th button{display:block;width:100%;border:0;background:none;font-weight:600;padding:6px 7px 4px;text-align:inherit;white-space:nowrap;line-height:1.15}
+th button:hover{background:#eef1f4}th button:focus-visible{outline-offset:-2px}
+.l{text-align:left}
+th:first-child,td:first-child{position:sticky;left:0;z-index:1;padding-left:16px;border-right:1px solid #d5d9dd}
+th:first-child{z-index:3;padding-left:9px}
+th:last-child,td:last-child{padding-right:16px}
+th.on,td.on{background:#f3f5f7}
+tbody tr:not(.sec):not(.bm):hover td{background:#eaeef2}
+tr.sec td{background:#e6ebf0;font-weight:600;border-bottom-color:#d3dae1}
+tr.bm td{background:#d3dce5;font-weight:700;border-bottom-color:#bcc8d3;position:sticky;top:var(--hh,41px);z-index:2}tr.bm td:first-child{z-index:3}
+#hd th{z-index:4}#hd th:first-child{z-index:5}
+tr.sec small{font-size:11px;font-weight:400;color:#5a6067}
+.by tr:not(.sec):not(.bm) td:first-child{padding-left:27px}
+.sym{color:#5a6067;font-size:11px}
+.g{color:#0a6b2d}.r{color:#a51616}
+.chip{border:1px solid #b9c0c7;background:#fff;border-radius:3px;font-size:11px;line-height:14px;padding:0 4px;margin-left:4px;color:#41484f}
+.chip.w{color:#8a5300;border-color:#d0a868}
+.mk{border:0;background:none;padding:0;width:0;overflow:visible;display:inline-block;text-align:left;white-space:nowrap;font-size:11px;line-height:10px;vertical-align:3px;color:#8a5300;cursor:help}
+.dots{border:0;background:none;color:#5a6067;padding:0 5px;margin-left:3px;border-radius:3px;font-weight:700}.dots:hover{background:#cfd6dc}
+sup{line-height:0;color:#5a6067}
+.none{padding:18px 16px;text-align:left}
+#ft{position:sticky;left:0;width:min(1050px,100vw);padding:12px 16px 0;color:#41484f}
+#ntB{border:0;background:none;padding:3px 4px;margin-left:-4px;color:#41484f}#ntB:hover{text-decoration:underline}
+#ntB b{display:inline-block;width:12px;font-size:15px;line-height:1}#nt{padding-top:4px}
+#ft p{margin:4px 0}#ft h2{font-size:13px;margin:10px 0 3px;color:#1c1c1c}#ft ul{margin:2px 0 6px 18px;padding:0}
+#tip{position:fixed;z-index:20;max-width:300px;background:#22303d;color:#fff;padding:6px 9px;border-radius:3px;pointer-events:none}
+dialog{border:1px solid #8b939b;border-radius:4px;padding:16px 18px;width:430px;max-width:94vw}
+dialog::backdrop{background:rgba(30,40,50,.35)}
+dialog h2{font-size:16px;margin:0 0 10px}
+dialog label{display:grid;grid-template-columns:105px 1fr;align-items:center;margin:7px 0}
+dialog .line{margin-top:13px}
+#hits{max-height:260px;overflow:auto;margin-top:8px}
+#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e9ebed;background:#fff;padding:6px 4px}
+#hits button:hover:enabled{background:#eef1f4}#hits button.at{background:#dbe3eb;box-shadow:inset 3px 0 #2b3a4a}#hits button:disabled{color:#6d747b;cursor:default}
+.err{color:#a51616;margin:8px 0 0}.rq{display:block;font-size:12px;line-height:1.25}.rq .link{padding:0 2px;font-size:12px}.rq.late{color:#8a5200}.rq.ok{color:#17652f}#rNo{min-height:18px;margin:6px 0 0}dialog [hidden]{display:none!important}
+@media print{html,body{height:auto}body{display:block}#wrap{overflow:visible}th,td:first-child,#ft{position:static}
+ .filters,.btn,.dots,#msg{display:none!important}table{font-size:9px}th button{padding:2px}td{height:auto;padding:1px 3px}@page{size:landscape;margin:8mm}}
+@media (max-width:700px),(max-width:950px) and (max-height:500px){
+ html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+ body{height:100dvh;padding-top:env(safe-area-inset-top);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.3}
+ .ph{display:revert}.dk{display:none}#dates{font-size:11px;gap:0 9px}#sub{font-size:11.5px}h1{font-size:18px}
+ #top{position:sticky;left:0;z-index:10;width:var(--w,100vw);background:#fff;padding:6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;column-gap:12px}
+ #top>*{flex:1 1 100%;min-width:0}
+ /* waits behind the last line of the block above, and is uncovered as that scrolls away */
+ #warn{display:block;position:sticky;top:0;left:0;z-index:9;width:var(--w,100vw);height:22px;margin-top:-22px;padding:0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));background:#fff1dc;color:#8a3f00;font-size:12px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #head{display:grid;grid-template-columns:1fr auto auto auto;gap:0 7px;align-items:center}
+ #head h1{grid-column:1}#refresh{grid-column:3;grid-row:1}#lock{grid-column:4;grid-row:1}#mg{display:none!important}
+ #mgP{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;width:88px;min-height:44px;padding:2px 6px;font-size:13px;font-weight:600;border:1.5px solid #2b3a4a}
+ #bench{float:none;margin:2px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:0 14px;order:1}#top>#dates{order:2}#top>#tabs{order:3;margin-top:7px}#top>.filters{order:4}.dkl{display:none}#show{display:flex;flex:1}#show button{flex:1;padding:4px 2px;font-size:12.5px;white-space:nowrap}
+ #asof{grid-column:1/-1;font-size:12.5px;line-height:1.25;margin-top:2px}#msg,#job{grid-column:1/-1;margin:2px 0 0;font-size:12px}#msg:empty{display:none}
+ button,.btn,input,select{min-height:44px}
+ input,select,.filters input,.filters select,dialog input,dialog select{font-size:16px}
+ #pfL{min-height:44px;font-size:14px}#pfL input{width:20px;height:20px;min-height:0}#colA{min-height:44px}
+ .mark{min-width:44px;min-height:44px;margin:0 -7px 0 -12px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}.mark .dot{width:11px;height:11px}
+ .nmr{display:flex;align-items:center}tr.pf .nm b{font-weight:600}.fold{min-height:44px;width:100%}.fold small{display:block;margin-left:13px}
+ #bar{padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:8px;font-size:13px}#barT{flex:1;line-height:1.2}#bar .btn{display:inline-flex;align-items:center;min-height:44px}
+ .filters{padding:8px 0 0;flex-wrap:nowrap;gap:8px}#q{flex:1 1 60px;width:auto;min-width:0}
+ .tog{flex:none}.tog button{padding:4px 9px;font-size:12.5px}.btn{padding:4px 12px;font-size:13px}#fB{padding:4px 9px;font-size:12.5px;white-space:nowrap}
+ #fx{display:none}
+ #shade.open{display:block;position:fixed;inset:0;background:rgba(30,40,50,.4);z-index:30}
+ #fx.open{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:92dvh;overflow:auto;background:#fff;border-top:1px solid #8b939b;border-radius:12px 12px 0 0;padding:14px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));font-size:14px}
+ #fx.open>*{width:100%;margin:0}#fx.open .link{text-align:left}#fx b.ph{font-size:15px}
+ #wrap{scrollbar-gutter:auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ #in{width:max-content;min-width:100%}
+ table{font-size:13px}#wrap>#in>table{width:auto;min-width:100%}
+ th,td{height:auto;padding:3px 8px}th{padding:0}
+ th button{min-height:44px;padding:4px 8px;font-size:12px}
+ th:first-child,td:first-child{width:var(--name);min-width:var(--name);max-width:var(--name);white-space:normal;padding-left:calc(12px + env(safe-area-inset-left));border-right:1px solid #c9ced3;box-shadow:5px 0 7px -4px rgba(30,40,50,.35)}
+ th:first-child{padding-left:calc(5px + env(safe-area-inset-left));box-shadow:0 -3px 0 #fff,5px 0 7px -4px rgba(30,40,50,.35)}
+ th:last-child,td:last-child{padding-right:calc(12px + env(safe-area-inset-right))}
+ :root{--name:148px}
+ #more{display:block;position:fixed;right:0;bottom:0;width:30px;z-index:5;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(210,217,224,.85));transition:opacity .2s}#more.end{opacity:0}
+ .by tr.ix td:first-child{padding-left:calc(25px + env(safe-area-inset-left))}.ch,.cov,sup,.rq,.rq .link{font-size:11px}.ch{font-size:11px;font-weight:400;color:#5a6067;line-height:1.2;display:inline-block}
+ .by tr:not(.sec):not(.bm) td:first-child{padding-left:calc(12px + env(safe-area-inset-left))}
+ tr.st{cursor:pointer}tr.st td{height:45px;padding-top:0;padding-bottom:0}tbody tr:not(.sec):not(.bm):hover td{background:#fff}
+ tr.bm td{top:auto;height:32px;z-index:auto}tr.bm td:first-child{z-index:1}tr.open td,tbody tr.open:hover td{background:#f3f5f7;border-bottom:0}
+ tr.sec td{height:30px}tr.sec td:first-child{line-height:1.2}tr.sec small{font-size:11px}tr.pk td{padding-top:0;padding-bottom:0}
+ .nm{display:block;width:100%;min-height:44px;border:0;background:none;padding:0;text-align:left;line-height:1.15;font-size:13px}
+ .nm b{font-weight:400;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:1px}.nm .sym{display:block;font-size:11px}.nm .chip{display:inline-block;font-size:11px;line-height:12px}
+ td.det,tbody tr:hover td.det{position:static;width:auto;max-width:none;white-space:normal;text-align:left;background:#f3f5f7!important;padding:0!important;border-right:0;border-bottom:1px solid #c9ced3;box-shadow:none}
+ #hd th{z-index:7;top:var(--strip,0px)}#hd th:first-child{z-index:8}
+ .det>div{position:sticky;left:0;z-index:6;background:#f3f5f7;width:var(--w,100vw);padding:2px calc(14px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+ .det table{font-size:14px;width:100%}.det th,.det td,tbody tr:hover .det td{position:static;width:auto;min-width:0;max-width:none;white-space:normal;border-right:0;height:28px;padding:2px 0!important;background:none;border-bottom:1px solid #dfe3e7;box-shadow:none;text-align:right;font-weight:400}
+ .det tr>*:first-child{text-align:left;color:#41484f}.det th{font-weight:600;vertical-align:bottom;font-size:13px}
+ .det p{margin:9px 0 0}.det .btn{margin-top:12px}
+ #ft{width:var(--w,100vw);padding:10px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}#ntB{text-align:left}#ft h2{font-size:13.5px}
+ dialog .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}dialog .btn[hidden]{display:none}#hits button{min-height:46px}#rCp{display:inline-flex;align-items:center;min-height:44px}
+ dialog{padding:16px}dialog h2{font-size:15px}dialog label{grid-template-columns:1fr;gap:3px}
+}
+@media (min-width:701px) and (max-width:950px) and (max-height:500px) {
+ #top{padding-top:3px;padding-bottom:3px}
+ #head{grid-template-columns:auto 1fr auto auto auto}#head h1{grid-column:1;grid-row:1}#asof{grid-column:2;grid-row:1;margin:0}#mgP{grid-column:3}#refresh{grid-column:4}#lock{grid-column:5}#top>#bench{margin:0;flex:0 1 auto}#top>#dates{flex:1 1 300px;margin:0!important;align-self:center}
+ #top>#tabs{flex:1 1 40%;margin:0}#top>.filters{flex:1 1 52%;padding:0}
+}
+
+#gate{position:fixed;inset:0;z-index:50;background:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate form{width:300px;max-width:100%;font-size:16px}#gate h2{font-size:22px;margin:0 0 14px}
+#gate input[type=password]{width:100%;height:46px;font-size:16px;padding:6px 10px;border:1px solid #8b939b;border-radius:3px}
+#gU{position:absolute;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}#gate label[hidden]{display:none}#gate label{display:flex;gap:9px;align-items:center;min-height:46px}#gate input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+#gate .btn{width:100%;min-height:46px}#gate p{min-height:42px;margin:10px 0 0;color:#a51616}
+
+</style></head><body>
+<div id="top">
+ <div id="bench"></div><div class="line" id="head"><h1>Stocklist</h1><span id="asof"></span><button class="btn main" id="refresh">Check for updates</button><button class="btn" id="lock">Lock</button><button class="btn ph" id="mgP" hidden>Add name</button><span id="msg" role="status"></span><span id="job" role="status"></span></div>
+ <div id="sub"></div>
+ <div class="line dim" id="dates" style="margin-top:3px"></div>
+ <div class="line" id="tabs"><span class="tog" id="show" role="group" aria-label="Names shown"></span><span class="dim dkl" id="leg"><i class="dot on"></i> in Portfolio</span></div>
+ <div class="line filters"><input id="q" type="search" placeholder="Search name or symbol" aria-label="Search name or symbol">
+  <span id="fx"><b class="ph">Filters</b><select id="sec" aria-label="Group"></select>
+  <select id="mv" aria-label="One-day move"><option value="">1D move: all</option><option value="up">Up today</option><option value="down">Down today</option><option value="2">Moved 2%+ either way</option><option value="5">Moved 5%+ either way</option></select>
+  <button class="link" id="clear">Clear</button><span class="dim" id="cnt"></span><label class="push" id="pfL"><input type="checkbox" id="pfF"> Portfolio first</label><button class="link" id="colA"></button>
+  <button class="btn" id="mg" hidden>Add name</button><button class="btn main ph" id="fD">Done</button></span><button class="btn ph" id="fB" aria-haspopup="dialog">Filters</button><span class="tog" id="tog" role="group" aria-label="View"></span></div>
+</div>
+<div id="shade"></div><div id="more"></div>
+<div id="wrap"><div id="in"><div id="warn" aria-hidden="true" hidden></div><table><thead id="hd"></thead><tbody id="bd"></tbody></table><div id="ft"><button id="ntB" aria-expanded="false" aria-controls="nt"></button><div id="nt" hidden></div></div></div></div>
+<div id="bar" role="region" aria-label="Changes to confirm" hidden><span id="barT" role="status"></span><a class="btn main" id="barG" target="_blank" rel="noopener noreferrer">Confirm on GitHub</a><a class="link" id="barK" target="_blank" rel="noopener noreferrer" title="Use this if GitHub opens empty: copies the request and opens a blank issue to paste it into">Copy instead</a><button class="btn" id="barC">Clear</button></div>
+<div id="tip" hidden></div>
+<dialog id="dRq" aria-modal="true" aria-labelledby="rT"><h2 id="rT"></h2>
+<div id="rS"><input id="rQ" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hits" placeholder="Company name or NSE symbol" aria-label="Company name or NSE symbol" style="width:100%"><div id="hits" role="listbox" aria-label="Companies"></div><p class="dim dkl">↑ ↓ to move, Enter to choose, Esc to clear</p></div>
+<div id="rM" role="menu"><button class="btn" id="rMv" role="menuitem"></button> <button class="btn" id="rCg" role="menuitem">Change group</button> <button class="btn" id="rRm" role="menuitem">Remove</button></div>
+<div id="rF"><label id="rTL">Add to<select id="rTab"><option>Tracking</option><option>Portfolio</option></select></label><label>Group<select id="rGr"></select></label>
+<label id="rNL">Name of the group<input id="rNew" maxlength="30" autocomplete="off"></label><label id="rIL">Compare with<select id="rIx"></select></label><p class="dim" id="rNo"></p></div>
+<p id="rC"></p><p class="dim" id="rH">GitHub will open with this filled in. Tap the green button there to confirm.</p>
+<p id="rK"><a class="link" id="rCp" target="_blank" rel="noopener noreferrer">Copy request and open a blank GitHub issue</a><br><span class="dim">Use this if GitHub opens empty: paste into the large box, then tap the green button.</span></p><p class="err" id="rE"></p>
+<div class="line"><a class="btn main" id="rG" target="_blank" rel="noopener noreferrer">Continue on GitHub</a><button class="btn push" data-close>Cancel</button></div></dialog>
+<div id="gate" hidden><form id="gF" method="post" action="#"><h2>Stocklist</h2>
+<input id="gU" name="username" type="text" autocomplete="username" value="stocklist" readonly tabindex="-1" aria-hidden="true">
+<input id="gP" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+<label><input id="gR" type="checkbox">Remember on this device</label><label id="gAL" hidden><input id="gA" type="checkbox">Lock after 12 hours without use</label>
+<button class="btn main" id="gB">Unlock</button><p id="gE" role="alert"></p></form></div>
+<script>
+let D=null;
+const SERVED=false;
+
+const P=["1D","1W","1M","3M","6M","1Y"],$=i=>document.getElementById(i),TABS=["Portfolio","Tracking"];
+const VIEWS=[["sector","By group"],["all","All names"]];
+const NONE="Other names",short=n=>n?n.replace(/^Nifty /,"").replace(/ Index$/,""):"";
+let S={show:"all",pf:false,shut:[],view:"sector",key:"name",dir:1,q:"",sec:"",mv:"",notes:false};
+const KEEP=["show","pf","shut","view","key","dir","notes"];      // the search and the filters are not kept between visits
+try{const o=JSON.parse(localStorage.getItem("stocklist3")||"{}");for(const k of KEEP)if(k in o)S[k]=o[k]}catch(e){}
+const save=()=>{try{localStorage.setItem("stocklist3",JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const nul=v=>v===null||v===undefined||v==="";
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day=s=>s?(+s.slice(8,10))+" "+MON[+s.slice(5,7)-1]+" "+s.slice(0,4):"n/a";
+const NF={},num=(v,d)=>(NF[d]=NF[d]||new Intl.NumberFormat("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d})).format(v);
+const price=v=>nul(v)?"–":num(v,0),crore=v=>nul(v)?"–":num(v,v<10?1:0);
+const pct=(v,u)=>{if(nul(v))return"–";const t=num(Math.abs(v),1);return t==="0.0"?"0.0"+u:(v>0?"+":"−")+t+u};
+const col=v=>nul(v)||Math.abs(v)<0.05?"":v>0?"g":"r";
+const COLS=[
+ {k:"name",h:"Name",l:1,v:r=>r.name},{k:"group",h:"Group",l:1,v:r=>r.group||null},
+ {k:"last",h:"Last",v:r=>r.last},
+ ...P.map(p=>({k:p,h:p,p:1,v:r=>(r.abs||{})[p]})),
+ {k:"from_hi",h:"From<br>1Y high",v:r=>r.from_hi},{k:"from_lo",h:"From<br>1Y low",v:r=>r.from_lo},
+ {k:"mcap",h:"Mkt cap<br>(INR cr)",v:r=>r.mcap},{k:"adtv1M",h:"Traded value<br>1M (INR cr)",v:r=>r.adtv1M},
+ {k:"since",h:"Since<br>first look",v:r=>r.since},{k:"corr",h:"Pack<br>corr.",v:r=>r.corr}];
+if(!COLS.some(c=>c.k===S.key))S.key="name";if(!["all",...TABS].includes(S.show))S.show="all";if(!Array.isArray(S.shut))S.shut=[];if(!VIEWS.some(v=>v[0]===S.view))S.view="sector";
+// The phone layout: the same columns, swiped sideways under a pinned name; a tap on a row opens a summary
+const PQ=matchMedia("(max-width:700px),(max-width:950px) and (max-height:500px)"),phone=()=>PQ.matches;
+// On a phone the block above the table scrolls away with the list; on a wide screen it stays where it is
+function place(){if(phone()){$("in").prepend($("top"));$("top").append($("shade"))}else{$("wrap").before($("top"),$("shade"),$("more"))}}
+place();
+let OPEN="";
+const cols=()=>COLS.filter(c=>(c.k!=="group"||S.view==="all")&&(c.k!=="corr"||!phone())),sortCol=()=>cols().find(c=>c.k===S.key)||COLS[0];
+const inTab=()=>S.show==="all"?D.rows:D.rows.filter(r=>r.tab===S.show),isPf=r=>r.tab==="Portfolio",narrowed=()=>!!(S.q.trim()||S.mv||S.sec);
+function filtered(){
+ const q=S.q.trim().toLowerCase();
+ return inTab().filter(r=>{const m=(r.abs||{})["1D"];
+  return(!q||(r.name+" "+r.symbol).toLowerCase().includes(q))&&(!S.sec||(r.group||NONE)===S.sec)
+   &&(!S.mv||(!nul(m)&&(S.mv==="up"?m>0:S.mv==="down"?m<0:Math.abs(m)>=+S.mv)))})}
+// One honest line about how current the prices are, worked out again as time passes
+const istNow=()=>new Date(Date.now()+198e5).toISOString(),hm=x=>x?x.slice(11,16)+" IST":"";
+let checked=0;
+const verified=()=>{const c=D.fresh.closes;return c&&c.day&&c.have>=.9*c.of?"Last completed session verified: "+day(c.day)+", with official closes for "+c.have+" of "+c.of+" names.":"The latest session's official closes are not complete."};
+function status(){
+ if(!D)return;
+ const f=D.fresh,n=istNow(),today=n.slice(0,10),m=+n.slice(11,13)*60+ +n.slice(14,16),wd=new Date(n).getUTCDay(),week=wd>0&&wd<6,open=week&&m>=555&&m<=930;
+ const S1=(n,w)=>n+(n===1?" name ":" names ")+w,at=day(D.price_day)+(f.time?", "+hm(f.time):""),close=f.closes&&f.closes.day===D.price_day&&f.closes.have?`official close for ${f.closes.have} of ${f.closes.of}`:"last traded prices";
+ const age=f.time&&D.price_day===today?(Date.parse(n.slice(0,16)+"Z")-Date.parse(f.time.slice(0,16).replace(" ","T")+"Z"))/6e4:1e9,sub=[];
+ let word,rest,cls="";
+ const hol=(f.holidays||{})[today],none=D.price_day<today,ist=hm(f.time),cur=`${f.current} of ${f.total} current`;
+ // The latest session that is over. If its last prices never came, the updates have stopped, whatever the hour.
+ const H=f.holidays||{},back=d=>new Date(Date.parse(d+"T00:00Z")-864e5).toISOString().slice(0,10),trades=d=>{const w=new Date(d+"T00:00Z").getUTCDay();return w>0&&w<6&&!H[d]},wk=d=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T00:00Z").getUTCDay()]+" "+day(d).slice(0,-5);
+ let prev=today,missed=0;if(!(trades(today)&&m>930))do prev=back(prev);while(!trades(prev));
+ for(let d=prev;d>D.price_day&&missed<9;d=back(d))if(trades(d))missed++;
+ const tm=f.time?+f.time.slice(11,13)*60+ +f.time.slice(14,16):1e4,upd=f.time?`last update ${wk(D.price_day)}, ${hm(f.time)}`:`last prices ${wk(D.price_day)}`;
+ // The official closes of that session may arrive late. They count as missed from 02:00 the next day, after the last look at 01:33
+ const C=f.closes||{day:"",have:0,of:f.total},got=C.day>=prev?C.have:0,full=C.of>0&&got>=.9*C.of,due=prev<today&&(prev<back(today)||m>=120),over=!missed&&D.price_day===prev&&!full;
+ const cut=over&&!due&&!got&&tm<(prev===today&&m<960?885:915);          // stopped during the session itself
+ if(missed||cut){word="STALE";cls="late";
+  const why=!checked||Date.now()-checked>9e5?"this device has not checked for newer ones recently":missed===1?`the price updates have stopped, or NSE was shut on ${wk(prev)}`:"the price updates have stopped";
+  rest=upd+" · "+why}
+ else if(over&&due){word="STALE";cls="late";rest=`closing prices incomplete · ${got} of ${C.of} official closes · ${upd}`}
+ else if(over){word="CLOSED";rest=`awaiting ${prev<today?wk(prev)+"'s ":""}official closes · ${got} of ${C.of} so far`}
+ else if(hol&&none){word="Market holiday";rest=`NSE is closed today for ${hol} · ${close} · ${day(D.price_day)}`}
+ else if(week&&m>=555&&none){word="No prices for today's session yet";rest=`market status unverified · showing ${at}`;cls="late"}
+ else if(open&&!f.time){word="DELAYED";rest=`no time on today's prices · ${cur}`;cls="late"}
+ else if(open){const a=Math.max(0,Math.round(age));
+  if(age<=30){word=`Prices ${a} min old`;rest=`${cur} · ${ist}`;cls=f.current>=.9*f.total?"live":"late"}
+  else{word="DELAYED";rest=`prices ${a} min old · ${cur} · ${ist}`;cls="late"}}
+ else{word="CLOSED";rest=`${close} · ${at}`}
+ const lost=!full&&due?`WARNING · ${wk(prev)}'s closing prices were not received`:"";if(lost)sub.push(lost);
+ $("asof").title=phone()?"":verified();
+ if(f.previous)sub.push(S1(f.previous,"still at an earlier close"));if(f.lagging)sub.push(S1(f.lagging,"with an older price from the same day"));
+ if(f.none)sub.push(S1(f.none,"without a price"));if(f.missed)sub.push("NSE did not answer for "+f.missed+" at the last update");
+ $("asof").innerHTML=`<b>${word}</b> · ${esc(rest)}`;$("asof").className=cls;
+ const wr=/^(STALE|DELAYED|No prices)/.test(word)?word+" · "+(word==="STALE"?wk(D.price_day)+(f.time?", "+hm(f.time):""):D.price_day===today?hm(f.time)||"no time":wk(D.price_day)+(f.time?", "+hm(f.time):"")):lost;
+ $("warn").textContent=wr;$("warn").hidden=!wr;document.documentElement.style.setProperty("--strip",wr?"22px":"0px");if(D.notice)sub.push(D.notice);$("sub").textContent=sub.join(" · ");
+ $("dates").innerHTML=`<span><b>Prices as of ${at}</b></span><span>${phone()?"Updated":SERVED||location.protocol==="file:"?"Page updated":"Website updated"} ${phone()?day(D.written).slice(0,-5):day(D.written)}, ${D.written.slice(11)} IST</span>`+(checked?`<span>${phone()?"Checked":"Last checked on this device"} ${hm(new Date(checked+198e5).toISOString())}</span>`:"")}
+function drawTop(){
+ const sp=v=>`<span class="${col(v)}">${pct(v,"%")}</span>`,late=b=>b.late?`<sup title="To the ${day(b.asof)} close; NSE has no later value for this index">c</sup>`:"";
+ status();
+ $("bench").innerHTML=phone()?D.benches.map(b=>`<span><b>${esc(b.name)}</b> ${num(b.last,0)} ${sp(b.ret["1D"])}${late(b)}</span>`).join(""):
+  `<table><tr><th></th><th></th>${P.map(p=>`<th>${p}</th>`).join("")}</tr>${D.benches.map(b=>`<tr><td>${esc(b.name)}</td><td>${num(b.last,0)}</td>${P.map(p=>`<td>${sp(b.ret[p])}${late(b)}</td>`).join("")}</tr>`).join("")}</table>`;
+ const N=t=>D.rows.filter(r=>r.tab===t).length;
+ $("show").innerHTML=[["all","All "+D.rows.length],["Portfolio",'<i class="dot on"></i>Portfolio '+N("Portfolio")],["Tracking","Tracking "+N("Tracking")]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${k===S.show}">${t}</button>`).join("");
+ $("pfF").checked=S.pf;$("pfF").disabled=S.show!=="all";$("pfL").classList.toggle("dim",S.show!=="all");
+ const secs=[...D.groups.map(g=>g.name),NONE].filter(n=>inTab().some(r=>(r.group||NONE)===n));
+ if(S.sec&&!secs.includes(S.sec))S.sec="";
+ $("sec").innerHTML=`<option value="">All groups</option>`+secs.map(s=>`<option>${esc(s)}</option>`).join("");
+ $("sec").value=S.sec;$("mv").value=S.mv;if($("q").value!==S.q)$("q").value=S.q;
+ $("tog").innerHTML=VIEWS.map(m=>`<button data-m="${m[0]}" aria-pressed="${S.view===m[0]}">${m[1]}</button>`).join("")}
+const isOld=r=>r.old;
+const thin=r=>r.corr_days<80||r.corr_peers<3,corrSays=r=>`${r.corr_days} session${r.corr_days===1?"":"s"}, ${r.corr_peers} peer${r.corr_peers===1?"":"s"}`;
+const mk=(sym,text)=>phone()?`<sup>${sym}</sup>`:`<button class="mk" data-tip="${esc(text)}" aria-label="${esc(text)}">${sym}</button>`;
+function chip(label,text,w){return`<button class="chip${w?" w":""}" data-tip="${esc(text)}">${label}</button>`}
+function phoneRow(r,c){
+ const tag=t=>` <span class="chip w">${t}</span>`,open=OPEN===r.symbol,on=sortCol().k;
+ c.name=`<span class="nmr">${mark(r)}<button class="nm" aria-expanded="${open}"><b>${esc(r.name)}</b><span class="sym">${esc(r.symbol)}${r.note?` <span class="chip">note</span>`:""}${isOld(r)?tag("older price"):""}${r.awaiting?tag("last traded"):""}${r.flags.length?tag("check"):""}</span></button></span>`;
+ return`<tr class="st${open?" open":""}${isPf(r)?" pf":""}" data-s="${esc(r.symbol)}">${cols().map(x=>`<td class="${x.l?"l":""}${x.k===on?" on":""}">${c[x.k]}</td>`).join("")}</tr>${open?`<tr><td class="det" colspan="${cols().length}"><div>${detail(r)}</div></td></tr>`:""}`}
+function detail(r){
+ const c=r.cell||{},f=v=>`<span class="${col(v)}">${pct(v,"%")}</span>`,line=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,w=[];
+ if(r.price_day)w.push(r.price_basis==="official_close"?"Price is the official close of "+day(r.price_day)+".":"Price is the last trade, "+day(r.price_day)+", "+r.price_time.slice(11,16)+" IST"+(r.awaiting?"; NSE's official close for this stock is not out yet.":"."));
+ if(isOld(r))w.push("This price is older than the rest of the list.");
+ if(r.short)w.push("Traded only since "+day(r.short)+", so the 1Y high and low cover less than a year.");
+ if(r.sector_day)w.push("The index's figures run to its close of "+day(r.sector_day)+"; NSE has no later value.");
+ for(const p of P)if(c[p])w.push(p+": "+(c[p].why||c[p].from)+".");
+ if(c.range)w.push("1Y high and low: "+c.range.why+".");if(c.since)w.push("Since first look: "+c.since.why+".");
+ if(r.shares_note)w.push("Market cap. "+r.shares_note);
+ if(r.adtv_lost1M||r.adtv_lost3M)w.push("Traded value is incomplete: NSE data could not be fetched for "+Math.max(r.adtv_lost1M,r.adtv_lost3M)+" sessions.");
+ for(const x of r.flags)w.push("Check: "+x+".");
+ return`<table><tr><th></th><th>Stock</th><th>${esc(r.bench?short(r.bench)+" index":"Index")}</th></tr>${P.map(p=>`<tr><td>${p}</td><td>${f((r.abs||{})[p])}</td><td>${f((r.sec||{})[p])}</td></tr>`).join("")}</table>
+<table>${line("From 1Y high"+(nul(r.hi)?"":` (${price(r.hi)})`),f(r.from_hi))}${line("From 1Y low"+(nul(r.lo)?"":` (${price(r.lo)})`),f(r.from_lo))}${line("Market cap, INR cr",nul(r.mcap)?"–":num(r.mcap,0))}${line("Traded value 1M, INR cr",crore(r.adtv1M))}${line("Traded value 3M, INR cr",crore(r.adtv3M))}${r.group?line("Moves with its pack (correlation)",(nul(r.corr)?"–":r.corr.toFixed(2)+(thin(r)?" limited":""))+` <small>${corrSays(r)}</small>`):""}${line("Since first look"+(r.first_base?` (${day(r.first_base)})`:""),f(r.since))}</table>
+${r.note?`<p><b>Note:</b> ${esc(r.note)}</p>`:""}<p class="dim">${r.group?"Group: "+esc(r.group)+". ":""}${r.bench?"Compared with "+esc(r.bench)+".":"Not compared with an index."} ${w.map(esc).join(" ")}</p>${SERVED||D.repo?`<button class="btn" data-ed="${esc(r.symbol)}">Edit, move or remove</button>`:""}`}
+function row(r){
+ const sh=r.short?`<sup title="Traded only since ${day(r.short)}, so this covers less than a year">†</sup>`:"";
+ const old=isOld(r);
+ const c={};
+ c.name=`${mark(r)}<span class="who">${esc(r.name)}</span> <span class="sym">${esc(r.symbol)}</span>${r.note?chip("note",r.note):""}${old?chip("older price","Price as of "+(r.price_time?day(r.price_time)+", "+r.price_time.slice(11,16)+" IST, last traded":day(r.price_day)+", official close"),1):""}${r.awaiting?chip("last traded","Still on the last traded price: NSE's official close for this stock is not out yet",1):""}${r.flags.length?chip("check",r.flags.join("; "),1):""}${SERVED||D.repo?`<button class="dots" data-ed="${esc(r.symbol)}" title="Edit, move or remove" aria-label="Edit, move or remove ${esc(r.name)}">⋯</button>`:""}`;
+ c.group=r.group?`<span title="Compared with ${esc(r.bench||"no index")}">${esc(r.group)}</span>`:"–";c.corr=!r.group?"–":`<span class="dim" title="${corrSays(r)}">${nul(r.corr)?"–":(thin(r)?`<small class="cov">limited</small> `:"")+r.corr.toFixed(2)}</span>`;c.last=price(r.last);
+ const span=(v,x)=>`<span class="${col(v)}"${x&&x.why?` title="${esc(x.why)}"`:""}>${pct(v,"%")}</span>`,cell=r.cell||{};
+ P.forEach(p=>{const m=cell[p];c[p]=span((r.abs||{})[p],m)+(m&&m.from?mk("b",m.from):"")});
+ c.from_hi=`<span class="${col(r.from_hi)}" title="${cell.range?esc(cell.range.why):"1Y high "+price(r.hi)}">${pct(r.from_hi,"%")}</span>${sh}`;
+ c.from_lo=`<span class="${col(r.from_lo)}" title="${cell.range?esc(cell.range.why):"1Y low "+price(r.lo)}">${pct(r.from_lo,"%")}</span>${sh}`;
+ c.mcap=`<span title="${esc(r.shares?num(r.shares/1e7,2)+" crore shares":r.shares_note||"No share count from NSE")}">${nul(r.mcap)?"–":num(r.mcap,0)}</span>${r.shares&&r.shares_note?mk("*",r.shares_note):""}`;
+ c.adtv1M=`<span title="1 month: ${r.adtv_days1M||0} sessions. 3-month average ${crore(r.adtv3M)} (${r.adtv_days3M||0} sessions)">${crore(r.adtv1M)}</span>${r.adtv_lost1M||r.adtv_lost3M?mk("?","Data incomplete: NSE data could not be fetched for "+Math.max(r.adtv_lost1M,r.adtv_lost3M)+" sessions, which are left out of the average"):""}`;
+ c.since=`<span class="${col(r.since)}" title="${cell.since?esc(cell.since.why):r.first_base?"From the close of "+day(r.first_base):"No first-look date"}">${pct(r.since,"%")}</span>`;
+ if(phone())return phoneRow(r,c);
+ const on=sortCol().k;
+ return`<tr class="${isPf(r)?"pf":""}">`+cols().map(x=>`<td class="${x.l?"l":""}${x.k===on?" on":""}">${c[x.k]}</td>`).join("")+"</tr>"}
+// Nifty 50: always the first row, whatever the tab, view, sorting or filters
+const benchRow=()=>D.benches.slice(0,1).map(b=>`<tr class="bm">`+cols().map(c=>c.k==="name"?`<td class="l">${esc(b.name)}</td>`:c.k==="last"?`<td>${price(b.last)}</td>`:!c.p?"<td></td>":
+ `<td><span class="${col(b.ret[c.k])}">${pct(b.ret[c.k],"%")}</span>${b.late&&!nul(b.ret[c.k])?`<sup title="To the ${day(b.asof)} close; NSE has no later value for this index">c</sup>`:""}</td>`).join("")+"</tr>").join("");
+// Each group opens with two lines: its pack (the simple average of its names) and the index it is compared with
+const key=n=>{let h=5381;for(const c of n)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};   // remembered in place of the group's name
+const nums=(f,l)=>cols().slice(1).map(c=>`<td>${f(c.k)}</td>`).join("");
+function indexRow(ix){const x=D.indices[ix];if(!x)return"";
+ return`<tr class="sec ix"><td class="l">${esc(ix)}${phone()||/index$/i.test(ix)?"":" <small>index</small>"}</td>${nums(k=>!P.includes(k)?"":`<span class="${col(x.ret[k])}">${pct(x.ret[k],"%")}</span>${x.day&&!nul(x.ret[k])?`<sup title="To the ${day(x.day)} close; NSE has no later value for this index">c</sup>`:""}`)}</tr>`}
+function packRow(name,g){
+ const G=D.groups.find(x=>x.name===name),n=g.length,m=g.filter(isPf).length,shut=S.shut.includes(key(name))&&!narrowed();
+ const says=`${n} name${n===1?"":"s"}${m&&S.show!=="Tracking"?` · ${m} in Portfolio`:""}${G&&G.moved?` · ${G.up} of ${G.moved} up${G.day!==D.price_day?" on "+day(G.day).slice(0,-5):""}`:""}`;
+ return`<tr class="sec pk" data-k="${key(name)}"><td class="l"><button class="fold" aria-expanded="${!shut}"><i>${shut?"▸":"▾"}</i>${esc(name)} <small>${phone()?"":"· "}${says}</small></button></td>${nums(k=>!G?"":k==="last"&&phone()&&!nul(G.corr)?`<span class="ch">corr.<br>${G.corr.toFixed(2)}</span>`:k==="corr"?(nul(G.corr)?"–":`<span title="Average pack correlation of its names">${G.corr.toFixed(2)}</span>`):!P.includes(k)?"":`<span class="${!nul(G.ret[k])&&G.n[k]*2<G.count?"few":""}" title="Pack average (today's members, equal weight): ${G.n[k]} of ${G.count} names">${!nul(G.ret[k])&&G.n[k]<G.count?`<small class="cov">${G.n[k]}/${G.count}</small> `:""}<span class="${col(G.ret[k])}">${pct(G.ret[k],"%")}</span></span>`)}</tr>`}
+function groupBlock(name,g){
+ const shut=S.shut.includes(key(name))&&!narrowed(),G=D.groups.find(x=>x.name===name);
+ if(G)return packRow(name,g)+indexRow(G.index)+(shut?"":g.map(row).join(""));
+ if(shut)return packRow(name,g);
+ return packRow(name,g)+[...new Set(g.map(r=>r.bench||""))].sort().map(ix=>indexRow(ix)+g.filter(r=>(r.bench||"")===ix).map(row).join("")).join("")}
+const folds=()=>[...new Set(inTab().map(r=>key(r.group||NONE)))];
+function draw(){
+ if(!D)return;
+ drawTop();
+const nf=!!S.sec+!!S.mv+(S.pf&&S.show==="all");$("fB").textContent="Filters"+(nf?` (${nf})`:"");
+ const c=sortCol(),a=filtered();
+ $("hd").innerHTML="<tr>"+cols().map(c=>{const on=sortCol()===c,t=c.p?"From the close of "+day(D.bases[c.k])+". Click to sort":"Click to sort";
+  return`<th scope="col" class="${c.l?"l":""}${on?" on":""}" aria-sort="${on?(S.dir>0?"ascending":"descending"):"none"}"><button data-k="${c.k}" title="${t}">${c.h}${on?(S.dir>0?" ▲":" ▼"):""}</button></th>`}).join("")+"</tr>";
+ a.sort((x,y)=>{if(S.pf&&S.show==="all"&&isPf(x)!==isPf(y))return isPf(y)-isPf(x);const m=c.v(x),n=c.v(y);if(nul(m)||nul(n))return nul(m)-nul(n)||x.name.localeCompare(y.name);
+  return(c.l?m.localeCompare(n):m-n)*S.dir||x.name.localeCompare(y.name)});
+ let h;
+ if(S.view==="all")h=a.map(row).join("");
+ else{const g=new Map();for(const r of a){const k=r.group||NONE;g.has(k)?g.get(k).push(r):g.set(k,[r])}
+  h=[...D.groups.map(x=>x.name),NONE].filter(n=>g.has(n)).map(n=>groupBlock(n,g.get(n))).join("")}
+ $("bd").className=S.view==="sector"?"by":"";
+ $("bd").innerHTML=benchRow()+(h||`<tr><td class="none" colspan="${cols().length}">No names match. Press Clear to see them all.</td></tr>`);
+ $("colA").hidden=S.view!=="sector";$("colA").textContent=folds().every(x=>S.shut.includes(x))?"Expand all":"Collapse all";bar();
+ $("cnt").textContent=a.length+" of "+inTab().length+" names";
+ const fl=D.rows.filter(r=>r.flags.length),has=f=>D.rows.some(f),stale=has(r=>/stale/.test(r.mcap_basis)),mc=D.rows.filter(r=>/^(corrected|unresolved)/.test(r.mcap_basis));
+ const cnt=[[fl.length,"check"],[D.rows.filter(isOld).length,"older price"],[D.rows.filter(r=>r.awaiting).length,"last traded"],[mc.length+(stale?1:0),"market cap"],[D.missing.length,"not on the list"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ");
+ $("ntB").innerHTML=`<b aria-hidden="true">${S.notes?"−":"+"}</b> Notes${cnt?` <span class="dim">(${cnt})</span>`:""}`;
+ $("ntB").setAttribute("aria-expanded",!!S.notes);$("nt").hidden=!S.notes;
+ $("mg").hidden=$("mgP").hidden=!D.repo;if(!busy)$("refresh").textContent=upd();document.body.classList.toggle("solo",!SERVED&&!D.repo);
+ $("nt").innerHTML=`${D.repo?`<p>To change the list, tap the circle before a name to move it in or out of Portfolio, or use Add name or the ⋯ on a row, then confirm on GitHub. The list is saved within about a minute and the page follows about three minutes later. If GitHub opens empty, use the Copy link: it copies the request, and you paste it into the blank issue. Notes are changed on the laptop.</p>`:""}<p>Keyboard: A opens Add name and / goes to the search box. In a box, use the arrows, Enter and Esc; Ctrl+Enter confirms.</p><p>Periods run from the close of: ${P.map(p=>p+" "+day(D.bases[p])).join("; ")}. Returns are adjusted for splits and bonuses and exclude dividends. Each group shows its pack, the simple average of its names, and the index it is compared with, over the same dates.${has(r=>r.sector_day)?" An index marked c has no value at NSE for the latest session, so its return runs to its last close.":""}</p>
+<p>A group's own line is its pack average (today's members, equal weight). It counts only names priced in the group's newest session, and "11 of 18 up" is for that session. A small 4/10 means that only 4 of 10 names have a figure for that period.</p>
+<p>Pack correlation says how closely a stock moves with the average of the rest of its group: 1 is in step; 0 means no measured relationship over this period, not proof of independence. It uses up to 126 daily moves, about six months, and is marked limited when there are fewer than 80 or fewer than 3 other names. The figure on a group's line is the average pack correlation of its names; on a phone it stands under Last, and each stock's own figure appears when you open its row.</p>
+<p>${verified()} Official closes usually arrive in the evening, and the page keeps checking until 01:33 IST. Names that did not trade in a session, or began trading later, are not counted.</p>
+<p>Each row uses one price throughout: the last traded price until NSE publishes the official close for that session, then the official close.</p>
+<p>Market cap is NSE's share count${D.shares_date?" of "+day(D.shares_date):""} times that price.${mc.length||stale?" A * marks a share count that was corrected, is in doubt or is out of date.":""} Average traded value counts every exchange session, with days of no trade as zero.${has(r=>r.adtv_lost1M||r.adtv_lost3M)?" A ? means some days' data could not be fetched.":""}</p>
+<p>A dash means no figure, usually because the stock or its index was not trading at the start of the period. Figures are also left blank across a demerger, merger, rights issue or similar event, because prices before and after are not comparable.${has(r=>Object.values(r.cell||{}).some(x=>x.from))?" b marks a period that starts from an earlier close because the stock did not trade on the first day.":""}${D.rows.some(r=>r.short)?" † Under a year of trading.":""}${D.young_indices.length?" Indices with short NSE history: "+D.young_indices.map(x=>esc(x[0])+" (from "+day(x[1])+")").join(", ")+".":""}</p>
+${fl.length?`<h2>Rows marked "check"</h2><ul>${fl.map(r=>`<li>${esc(r.name)}: ${esc(r.flags.join("; "))}</li>`).join("")}</ul>`:""}
+${mc.length||stale?`<h2>Market caps marked *</h2><ul>${stale?`<li>NSE's share counts are out of date (from ${day(D.shares_date)}), so every market cap is marked.</li>`:""}${mc.map(r=>`<li>${esc(r.name)}: ${esc(r.shares_note)}</li>`).join("")}</ul>`:""}
+<h2>Not on the list</h2><ul>${D.missing.map(m=>`<li>${esc(m[0])}: ${esc(m[1])}</li>`).join("")}</ul>`;
+ fit();save()}
+function show(v){if(v&&v.rows){D=v;draw()}}
+const say=(t,ok)=>{$("msg").textContent=t;$("msg").className=ok?"ok":""};
+let busy=false;
+$("show").onclick=e=>{const t=e.target.closest("button");if(t){S.show=t.dataset.s;draw();$("wrap").scrollTop=0}};
+$("pfF").onchange=()=>{S.pf=$("pfF").checked;draw()};
+$("colA").onclick=()=>{const k=folds();S.shut=k.every(x=>S.shut.includes(x))?[]:k;draw()};
+// ---- the marker before each name: tap to move it between Portfolio and Tracking; several can wait together
+let queue={};
+const other=t=>TABS.find(x=>x!==t),sentTo=s=>{for(const x of sent){const m=(x.moves||[]).find(m=>m[0]===s);if(m)return m[1]}return""};
+function mark(r){
+ const s=r.symbol,q=queue[s],p=sentTo(s),to=q||p,on=(to||r.tab)==="Portfolio",say=p?"Waiting for GitHub: "+r.name+" to "+p:q?"Undo: keep "+r.name+" in "+r.tab:r.tab==="Portfolio"?"Move "+r.name+" to Tracking":"Add "+r.name+" to Portfolio";
+ return`<button class="mark" data-mk="${esc(s)}" title="${esc(say)}" aria-label="${esc(say)}" ${p||!(SERVED||D.repo)?"disabled":""}><i class="dot${p?" sent":(on?" on":"")+(q?" next":"")}"></i></button>`}
+function bar(){
+ for(const s in queue){const r=D.rows.find(r=>r.symbol===s);if(!r||r.tab===queue[s])delete queue[s]}
+ const k=Object.keys(queue),r=k.length===1&&D.rows.find(r=>r.symbol===k[0]);$("bar").hidden=!k.length;
+ $("barT").textContent=r?(queue[r.symbol]==="Portfolio"?"Add "+r.name+" to Portfolio?":"Move "+r.name+" to Tracking?"):k.length+" changes ready";
+ if(k.length)barLink(k);}
+$("barC").onclick=()=>{queue={};draw()};
+$("bd").addEventListener("click",e=>{
+ const m=e.target.closest("[data-mk]");if(m){const s=m.dataset.mk,r=D.rows.find(r=>r.symbol===s);if(queue[s])delete queue[s];else if(Object.keys(queue).length>=20){$("barT").textContent="20 changes at most. Confirm these first.";return}else queue[s]=other(r.tab);m.outerHTML=mark(r);bar();$("bd").querySelector(`[data-mk="${s}"]`).focus({preventScroll:true});return}
+ const f=e.target.closest("tr.pk");if(f){const k=f.dataset.k;if(narrowed())return;S.shut=S.shut.includes(k)?S.shut.filter(x=>x!==k):[...S.shut,k];draw()}});
+$("hd").onclick=e=>{const t=e.target.closest("button");if(!t)return;const k=t.dataset.k;
+ if(sortCol().k===k){S.key=k;S.dir=-S.dir}else{S.key=k;S.dir=COLS.find(c=>c.k===k).l?1:-1}draw();$("hd").querySelector(`[data-k="${k}"]`).focus({preventScroll:true})};
+$("tog").onclick=e=>{const t=e.target.closest("button");if(t){S.view=t.dataset.m;draw();$("wrap").scrollTop=0}};
+$("q").oninput=e=>{S.q=e.target.value;draw()};$("sec").onchange=e=>{S.sec=e.target.value;draw()};$("mv").onchange=e=>{S.mv=e.target.value;draw()};
+$("ntB").onclick=()=>{S.notes=!S.notes;draw()};
+// the opened row and the notes stay as wide as the screen while the table moves sideways
+function fit(){
+ const w=$("wrap"),W=w.clientWidth,root=document.documentElement.style;root.setProperty("--w",W+"px");root.setProperty("--hh",$("hd").getBoundingClientRect().height+"px");
+ if(!phone())return;
+ // Size the name column so that the screen edge cuts through a column: a clear sign that there is more
+ const th=[...$("hd").querySelectorAll("th")].map(t=>t.getBoundingClientRect().width),inset=parseFloat(getComputedStyle($("top")).paddingLeft)-12;
+ let best=0,gap=9;
+ for(let n=Math.round(Math.min(W*.37,176)+inset);n<=Math.min(W*.46,200)+inset;n++){let x=n;for(const c of th.slice(1)){if(x<W&&x+c>=W){const d=Math.abs((W-x)/c-.55);if(d<gap){gap=d;best=n}}x+=c}}
+ if(!best)best=Math.round(Math.min(W*.4,190)+inset);
+ root.setProperty("--name",best+"px");$("more").style.top=w.getBoundingClientRect().top+"px";edge()}
+const edge=()=>{const w=$("wrap");$("more").classList.toggle("end",w.scrollLeft+w.clientWidth>=w.scrollWidth-4)};
+$("wrap").addEventListener("scroll",edge,{passive:true});
+addEventListener("resize",fit);
+new ResizeObserver(()=>{if(D)fit()}).observe($("top"));
+const sheet=o=>{$("fx").classList.toggle("open",o);$("shade").classList.toggle("open",o);if(!o)$("fB").focus()};
+$("fB").onclick=()=>{sheet(true);$("sec").focus()};$("fD").onclick=$("shade").onclick=()=>sheet(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("fx").classList.contains("open")){e.preventDefault();sheet(false)}});
+PQ.addEventListener("change",()=>{place();$("fx").classList.remove("open");$("shade").classList.remove("open");draw()});
+$("bd").addEventListener("click",e=>{const t=phone()&&!e.target.closest("[data-ed],[data-mk]")&&e.target.closest("tr.st");if(!t)return;
+ const s=t.dataset.s,w=$("wrap"),y=t.getBoundingClientRect().top;OPEN=OPEN===s?"":s;draw();
+ const n=[...$("bd").querySelectorAll("tr.st")].find(x=>x.dataset.s===s);if(n){w.scrollTop+=n.getBoundingClientRect().top-y;n.querySelector(".nm").focus({preventScroll:true})}});
+$("clear").onclick=()=>{S.q=S.sec=S.mv="";draw()};
+// tooltips on the small markers: hover, focus or tap
+const tip=$("tip"),hideTip=()=>tip.hidden=true;
+function showTip(e){const t=e.target.closest&&e.target.closest("[data-tip]");if(!t)return hideTip();
+ tip.textContent=t.dataset.tip;tip.hidden=false;const b=t.getBoundingClientRect();
+ tip.style.left=Math.max(6,Math.min(b.left,innerWidth-tip.offsetWidth-8))+"px";
+ tip.style.top=(b.bottom+tip.offsetHeight+8>innerHeight?b.top-tip.offsetHeight-5:b.bottom+5)+"px"}
+for(const ev of["mouseover","focusin","click"])$("bd").addEventListener(ev,showTip);
+$("bd").addEventListener("mouseleave",hideTip);$("wrap").addEventListener("scroll",hideTip);
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>b.closest("dialog").close();
+// ---- changing the list. On the website: choose here, confirm on GitHub; the page only builds a link, and
+// being signed in to GitHub is what allows the change. On this computer: saved at once.
+let rq=null,sent=[],names=null;
+
+// Requests on their way are remembered on this device for 45 minutes: id, kind and symbols only. Lock clears them.
+const SENT="stocklist.sent",LIFE=27e5;let flash=null;
+try{sent=JSON.parse(localStorage.getItem(SENT)||"[]").filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.moves))}catch(e){sent=[]}
+const keepSent=()=>{try{sent.length?localStorage.setItem(SENT,JSON.stringify(sent)):localStorage.removeItem(SENT)}catch(e){}};
+const sending=(id,kind,sym,moves)=>{sent.push({id,kind,sym,moves,at:Date.now(),st:""});keepSent()};
+const nameOf=s=>{const r=D&&D.rows.find(r=>r.symbol===s),l=!r&&names&&names.list.find(l=>l.startsWith(s+"|"));return r?r.name:l?l.split("|")[1]:s};
+const job=(t,c)=>{flash=t?{t,c}:null;jobs()};
+function jobs(){const w=sent.slice(-2).map(x=>`<span class="rq">${esc(x.kind==="batch"?x.moves.length+" moves":nameOf(x.sym))}: ${x.st==="saved"?"applied, waiting for the page to update":"sent to GitHub, waiting to be applied"} <button class="link" data-dz="${esc(x.id)}">Dismiss</button></span>`);
+ $("job").innerHTML=(flash?`<span class="rq ${flash.c||""}">${esc(flash.t)}</span>`:"")+(sent.length>2?`<span class="rq">${sent.length-2} earlier</span>`:"")+w.join("")}
+$("job").onclick=e=>{const b=e.target.closest("[data-dz]");if(b){sent=sent.filter(x=>x.id!==b.dataset.dz);keepSent();draw();jobs()}};
+
+const part=(...on)=>{for(const i of["rS","rM","rF","rC","rH","rK","rG"])$(i).hidden=!on.includes(i)};
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>"abcdefghijklmnopqrstuvwxyz234567"[b&31]).join("");
+const NEW="+new",ixList=()=>[...D.index_names].sort((a,b)=>short(a).localeCompare(short(b)));
+const plain=t=>t.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029()\u00b7@#]+/g," ").trim().slice(0,80);
+const badName=n=>!n?"Type a name for the group.":D.groups.some(x=>x.name.toLowerCase()===n.toLowerCase())||["none","other names"].includes(n.toLowerCase())?"That name is already used.":/^[A-Za-z0-9][A-Za-z0-9 &-]{0,29}$/.test(n)?"":"Use up to 30 letters, digits, spaces, & and -.";
+// What the box says, as the exact lines of a request; null while a choice is missing
+function wish(){
+ const {r,kind}=rq,sym=r.symbol,g=$("rGr").value,tab=$("rTab").value,ix=$("rIx").value||"None",n=$("rNew").value.trim().replace(/\s+/g," "),add=kind==="add";
+ if(kind==="move")return[["move",["symbol",sym],["from",r.tab],["tab",other(r.tab)]],`from ${r.tab} to ${other(r.tab)}`];
+ if(kind==="remove")return[["remove",["symbol",sym],["from",r.tab],["confirm_remove","yes"]],`currently in ${r.tab}`];
+ if(g==="?")return null;
+ const at=add?["tab",tab]:["from_group",r.group||"None"],to=add?`to ${tab}, `:`from ${r.group||"no group"} to `;
+ if(g===NEW){if(badName(n)||!$("rIx").value)return null;
+  return[[add?"add-to-new-group":"new-group",["symbol",sym],at,["group",n],["benchmark",ix]],to+`new group ${n}, compared with ${ix}`]}
+ if(g)return!add&&g===r.group?null:[[add?"add-to-group":"group",["symbol",sym],at,["group",g]],to+(add?"group ":"")+g];
+ if(add)return[["add",["symbol",sym],at,["sector_index",ix]],`to ${tab}, no group, compared with ${ix}`];
+ return r.group?[["group",["symbol",sym],at,["group","None"]],to+"no group"]:null}
+function link(){
+ if(!rq||!rq.kind)return;const g=$("rGr").value,add=rq.kind==="add",form=add||rq.kind==="group";
+ if(form){const G=D.groups.find(x=>x.name===g),n=$("rNew").value.trim();$("rNL").hidden=g!==NEW;$("rIL").hidden=!(g===NEW||g===""&&add);
+  $("rNo").textContent=g==="?"?"Choose a group to continue.":G?"Compared with "+G.index+", next to "+G.count+" name"+(G.count===1?"":"s")+".":g===NEW?(badName(n)||($("rIx").value?"A new group, shown after the others.":"Choose the index to compare it with.")):"Shown under Other names."}
+ const w=wish();rq.w=w;
+ 
+ if(!w||!/^https:\/\/github\.com\//.test(D.repo||"")){$("rG").removeAttribute("href");$("rCp").removeAttribute("href");return}
+ const [k,...v]=w[0],body=[`${k.toUpperCase()} \u00b7 ${plain(rq.r.name)} (${rq.r.symbol}) \u00b7 ${w[1]}`,"","stocklist-request v2","id: "+rq.id,"action: "+k,...v.map(x=>x.join(": "))].join("\n");
+ rq.body=body;$("rG").href=ask(body);$("rCp").href=ask();}
+function form(r,kind){
+ rq={r,kind,id:newId()};$("rTL").hidden=kind!=="add";$("rTab").value="Tracking";
+ $("rGr").innerHTML=(kind==="add"?`<option value="?">Choose…</option>`:"")+D.groups.map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join("")+`<option value="${NEW}">New group…</option><option value="">No group</option>`;
+ $("rGr").value=kind==="add"?"?":r.group||"";$("rNew").value="";
+ $("rIx").innerHTML=`<option value="">Choose…</option>`+ixList().map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+ $("rT").textContent=(kind==="add"?"Add ":"")+r.name+" ("+r.symbol+")";part("rF","rH","rK","rG");link();$(kind==="add"?"rTab":"rGr").focus()}
+function sure(r,kind){rq={r,kind,id:newId()};$("rC").textContent=kind==="remove"?`Remove ${r.name} from your list?`:`Move ${r.name} to ${other(r.tab)}?`;part("rC","rH","rK","rG");link();$("rG").focus()}
+async function getNames(){
+ 
+ if(names&&names.mark===D.names_mark)return;const g=gen;
+ const r=await fetch("names.enc?d="+encodeURIComponent(D.names_mark||""));if(!r.ok)throw new Error();const b=await r.json();if(b.v!==2)throw new Error();
+ const got=(await unlock(b,master)).names.split("\n");if(g!==gen)throw new Error();names={mark:D.names_mark,list:got}}
+let at=-1;
+const opts=()=>[...$("hits").querySelectorAll("button:enabled")];
+function point(i){const o=opts();at=o.length?(i+o.length)%o.length:-1;o.forEach((b,k)=>{b.classList.toggle("at",k===at);b.setAttribute("aria-selected",k===at)});
+ $("rQ").setAttribute("aria-expanded",!!o.length);if(at<0)$("rQ").removeAttribute("aria-activedescendant");else{$("rQ").setAttribute("aria-activedescendant",o[at].id);o[at].scrollIntoView({block:"nearest"})}}
+function search(){find();point(0)}
+function find(){const q=$("rQ").value.trim().toLowerCase(),w=q.split(/\s+/);if(q.length<2||!D){$("hits").innerHTML="";return}
+ if(!names){$("hits").textContent="Loading the NSE company list…";return}
+ const tab=Object.fromEntries(D.rows.map(r=>[r.symbol,r.tab])),rank=([s,n])=>(s.toLowerCase()===q?0:4)+(s.toLowerCase().startsWith(w[0])?0:2)+(n.toLowerCase().startsWith(w[0])?0:1);
+ $("hits").innerHTML=names.list.filter(l=>{const t=l.toLowerCase();return w.every(x=>t.includes(x))}).map(l=>l.split("|")).sort((a,b)=>rank(a)-rank(b)||a[1].localeCompare(b[1])).slice(0,20)
+  .map(([s,n],i)=>`<button role="option" tabindex="-1" id="hit${i}" data-s="${esc(s)}" data-n="${esc(n)}" ${tab[s]?"disabled":""}>${esc(n)} <span class="sym">${esc(s)}</span>${tab[s]?" (already in "+esc(tab[s])+")":""}</button>`).join("")||"No NSE company matches that."}
+const addName=async()=>{rq=null;$("rT").textContent="Add a name";$("rQ").value="";$("hits").innerHTML="";point(0);$("rE").textContent="";$("fx").classList.remove("open");$("shade").classList.remove("open");part("rS");$("dRq").showModal();$("rQ").focus();
+ try{await getNames();search()}catch(e){if(!names)$("hits").textContent="The company list could not be loaded. Check your connection and open this again."}};
+$("mg").onclick=$("mgP").onclick=addName;
+$("bd").addEventListener("click",e=>{const t=e.target.closest("[data-ed]"),r=t&&D.rows.find(r=>r.symbol===t.dataset.ed);if(!r)return;
+ rq={r};$("rE").textContent="";$("rT").textContent=r.name+" ("+r.symbol+")";$("rMv").textContent="Move to "+other(r.tab);part("rM");$("dRq").showModal();$("rMv").focus()});
+$("rMv").onclick=()=>sure(rq.r,"move");$("rCg").onclick=()=>form(rq.r,"group");$("rRm").onclick=()=>sure(rq.r,"remove");
+for(const i of["rTab","rGr","rNew","rIx"])$(i).oninput=link;$("rQ").oninput=search;
+// ---- the keyboard
+const seen=b=>b.offsetParent&&!b.disabled,typing=e=>/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox";
+const step=(e,list,d)=>{e.preventDefault();list[(list.indexOf(document.activeElement)+d+list.length)%list.length].focus()};
+let keyed=0,picked=0;
+$("rQ").onkeydown=e=>{const k=e.key;
+ if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();point(at+(k==="ArrowDown"?1:-1))}
+ else if(k==="Enter"&&!e.isComposing){e.preventDefault();const b=opts()[at];if(b)b.click()}
+ else if(k==="Escape"&&$("rQ").value){e.preventDefault();$("rQ").value="";search()}};
+$("rM").onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d)step(e,[...$("rM").querySelectorAll("button")].filter(seen),d)};
+$("rTab").onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();$("rTab").value=other($("rTab").value);link()}};
+$("rGr").onkeydown=()=>{keyed=Date.now()};
+$("rGr").onchange=()=>{picked=Date.now();if($("rGr").value===NEW&&Date.now()-keyed>100)$("rNew").focus()};   // picked from the open list, not stepped past
+$("rF").onkeydown=e=>{if(e.key!=="Enter"||e.ctrlKey||e.metaKey||e.isComposing||Date.now()-picked<100&&Date.now()-keyed>100)return;
+ e.preventDefault();const f=[...$("rF").querySelectorAll("select,input")].filter(seen),n=f[f.indexOf(e.target)+1];if(n)n.focus();else if(rq.w)$("rG").click()};
+for(const d of document.querySelectorAll("dialog")){
+ d.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=d.querySelector(".btn.main");if(d.id!=="dRq"||!b.hidden&&rq&&rq.w)b.click()}
+  if(e.key==="Tab"){const f=[...d.querySelectorAll("a[href],button,input,select")].filter(b=>seen(b)&&b.tabIndex>=0),end=e.shiftKey?f[0]:f.at(-1);
+   if(document.activeElement===end||!f.includes(document.activeElement)){e.preventDefault();(e.shiftKey?f.at(-1):f[0]).focus()}}});
+ d.addEventListener("close",()=>{const s=rq&&rq.kind!=="add"&&rq.r&&rq.r.symbol,b=s&&[...$("bd").querySelectorAll("[data-ed]")].find(b=>b.dataset.ed===s);
+  if(!document.querySelector("dialog[open]"))(b||[...document.querySelectorAll("#add,#mg,#mgP")].find(seen)||document.body).focus({preventScroll:true})})}
+document.addEventListener("keydown",e=>{
+ if(e.defaultPrevented||!D||document.querySelector("dialog[open]")||$("gate")&&!$("gate").hidden)return;
+ const open=$("fx").classList.contains("open");
+ if(e.key==="Tab"&&open){step(e,[...$("fx").querySelectorAll("button,select,input")].filter(seen),e.shiftKey?-1:1)}
+ if(open)return;
+ if(!$("bar").hidden&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("barG").click();return}
+ if(!$("bar").hidden&&e.key==="Escape"&&!typing(e)){$("barC").click();return}
+ if(typing(e)||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ const add=[...document.querySelectorAll("#add,#mg,#mgP")].find(seen);
+ if(e.key.toLowerCase()==="a"&&add){e.preventDefault();add.click()}
+ if(e.key==="/"){e.preventDefault();$("q").focus();$("q").select()}});
+$("hits").onclick=e=>{const t=e.target.closest("button");if(t&&!t.disabled)form({symbol:t.dataset.s,name:t.dataset.n},"add")};
+
+const ask=body=>D.repo+"/issues/new?title="+encodeURIComponent("Stocklist change request")+(body?"&body="+encodeURIComponent(body):"");
+// The bar's link: one change as before, several as a batch
+let ready=null;
+const barHref=(id,body)=>{const ok=/^https:\/\/github\.com\//.test(D.repo||"");ready.body=body;for(const [i,b] of[["barG",body],["barK",""]])ok?$(i).href=ask(b):$(i).removeAttribute("href")};
+function barLink(k){
+ const m=k.map(s=>{const r=D.rows.find(r=>r.symbol===s);return[s,r.tab,queue[s],r.name]}),id=ready&&ready.of===JSON.stringify(m)?ready.id:newId();
+ ready={id,of:JSON.stringify(m),moves:m.map(x=>[x[0],x[3],x[2]])};let body;
+ if(m.length===1){const[s,a,b,n]=m[0];barHref(id,[`MOVE \u00b7 ${plain(n)} (${s}) \u00b7 from ${a} to ${b}`,"","stocklist-request v2","id: "+id,"action: move","symbol: "+s,"from: "+a,"tab: "+b].join("\n"));return}
+ const says=`MOVE ${m.length} names: `+TABS.map(t=>[t,m.filter(x=>x[2]===t).map(x=>x[0]).join(", ")]).filter(x=>x[1]).map(x=>x[1]+" \u2192 "+x[0]).join("; ");
+ body=[says,"","stocklist-request v3","id: "+id,"action: batch",...m.map(x=>`move: ${x[0]} ${x[1]} -> ${x[2]}`)].join("\n");
+ barHref(id,body)}
+const copy=l=>{const t=document.createElement("textarea");t.value=l;t.style.cssText="position:fixed;opacity:0";document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}t.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(l).catch(()=>{})};
+const COPIED="Copied. On GitHub, paste into the large box and tap the green button.";
+$("barG").onclick=$("barK").onclick=e=>{const by=e.currentTarget.id==="barK";if(!e.currentTarget.href||!ready){e.preventDefault();return}const r=ready;ready=null;if(by)copy(r.body);
+ sending(r.id,r.moves.length>1?"batch":"move",r.moves[0][0],r.moves.map(m=>[m[0],m[2]]));queue={};setTimeout(draw,0);job(by?COPIED:"")};
+function off(e,a){if(!a.href){e.preventDefault();return false}const k=rq.kind,r=rq.r;sending(rq.id,k,r.symbol,k==="move"?[[r.symbol,other(r.tab)]]:[]);draw();$("dRq").close();return true}
+$("rG").onclick=e=>{if(off(e,$("rG")))job("")};
+$("rCp").onclick=e=>{const l=rq.body;if(off(e,$("rCp"))){copy(l);job(COPIED)}};
+// A change has arrived when its own id is in the data, not just because newer data came
+const WHY={"on-list":"it is already on your list","not-on-list":"it is no longer on your list",moved:"it had already been moved","already-there":"it is already there","unknown-symbol":"NSE has no recent prices for it",expired:"the request was more than 30 minutes old","name-differs":"the company name in the request does not match that symbol, so please open Stocklist again and resend it","nse-down":"NSE could not be reached to check it, so please try again in a few minutes","not-confirmed":"the removal was not confirmed","bad-choice":"a choice was not recognised","no-group":"there is no group with that name","bad-group":"the group name is not allowed","group-exists":"there is already a group with that name","moved-group":"it is no longer in the group it was in"};
+function arrived(fresh){                  // fresh: the data has just come from the website, not from this device
+ const is={},wrong={};for(const [i,o,b] of (D&&D.requests)||[]){is[i]=o;wrong[i]=b}
+ for(const x of sent)if(is[x.id]==="saved")x.st="saved";
+ const got=sent.filter(x=>is[x.id]&&is[x.id]!=="saved"),old=fresh?sent.filter(x=>!is[x.id]&&Date.now()-x.at>=LIFE):[];sent=sent.filter(x=>!got.includes(x)&&!old.includes(x));keepSent();if(!got.length&&!old.length){jobs();return}
+ const why=x=>WHY[is[x.id].replace("refused:","")]||"the request could not be read",good=x=>is[x.id]==="applied",row=x=>D.rows.find(r=>r.symbol===x.sym)||{},to=x=>x.kind==="add"?" to "+[row(x).tab,row(x).group].filter(Boolean).join(", "):x.kind==="move"?" to "+x.moves[0][1]:x.kind==="group"?" to "+(row(x).group||"no group"):"";
+ const t=got.map(x=>good(x)?(x.kind==="batch"?"Moved "+x.moves.length+" names":{add:"Added ",remove:"Removed ",move:"Moved ",group:"Moved "}[x.kind]+nameOf(x.sym)+to(x))
+  :x.kind==="batch"?"Nothing was moved. "+(wrong[x.id]?wrong[x.id]+": ":"")+why(x):nameOf(x.sym)+" was not "+{add:"added",remove:"removed",move:"moved",group:"moved"}[x.kind]+": "+why(x)).concat(old.length?"No answer for "+[...new Set(old.map(x=>x.kind==="batch"?x.moves.length+" moves":nameOf(x.sym)))].join(", ")+" after 45 minutes. Look on GitHub, or send it again if you did not confirm it":[]).join(". ")+".",bad=old.length>0||!got.every(good);draw();
+ job(t,bad?"late":"ok");setTimeout(()=>{if(flash&&flash.t===t)job("")},bad?12e4:3e4)}
+let looking=false;
+async function lookOut(){                 // every 20 seconds for the first 4 minutes, then every minute
+ if(looking||!sent.length||!master)return;looking=true;const g=gen;jobs();
+ while(sent.length){await new Promise(r=>setTimeout(r,Date.now()-sent.at(-1).at<24e4?2e4:6e4));if(g!==gen)return;if(document.visibilityState!=="visible"||busy)continue;
+  try{const b=await getBox(),v=await unlock(b,master);if(g!==gen)return;if(b.saved)continue;checked=tried=Date.now();if(v.version!==D.version)show(v);arrived(true)}catch(e){if(g!==gen)return}}
+ looking=false}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lookOut()});addEventListener("focus",lookOut);
+
+// ---- the locked website: fetch the encrypted data, unlock it in this browser, keep it fresh
+const KEYNAME="stocklist.key2",SALT="Jt2Q8erHzH999jT4CSJjyw==",ITER=600000,enc=new TextEncoder(),IDLE=432e5;
+const un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),to64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let master=null,tried=0,gen=0;
+const upd=()=>phone()?"Update":"Check for updates";
+try{localStorage.removeItem("stocklist.key")}catch(e){}      // from the first version of the page
+// "Remember on this device" keeps {k: the key made from the password, a: lock when idle, t: last used}
+const stored=()=>{try{const o=JSON.parse(localStorage.getItem(KEYNAME)||"null");if(!o)return null;if(o.a&&Date.now()-o.t>IDLE){localStorage.removeItem(KEYNAME);return null}return o}catch(e){return null}};
+let used=Date.now();
+const touch=()=>{const n=Date.now();if(n-used<6e4)return;used=n;const o=stored();if(o){o.t=n;try{localStorage.setItem(KEYNAME,JSON.stringify(o))}catch(e){}}};
+class WrongKey extends Error{}
+async function fromPassword(p){
+ const k=await crypto.subtle.importKey("raw",enc.encode(p.normalize("NFC")),"PBKDF2",false,["deriveBits"]);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:un64(SALT),iterations:ITER},k,256))}
+async function unlock(box,key){
+ const salt=un64(box.salt),mk=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const ak=await crypto.subtle.importKey("raw",await crypto.subtle.sign("HMAC",mk,new Uint8Array([...enc.encode("aes-256-gcm"),...salt])),"AES-GCM",false,["decrypt"]);
+ let raw;try{raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(box.iv),additionalData:enc.encode("stocklist 2")},ak,un64(box.ct))}catch(e){throw new WrongKey()}
+ return JSON.parse(new TextDecoder().decode(raw))}
+class OldFormat extends Error{}
+async function getBox(){
+ const r=await fetch("data.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+ const box=await r.json();if(box.v!==2)throw new OldFormat();box.saved=r.headers.get("X-Stocklist-Saved");return box}
+function gate(text){$("gate").hidden=false;$("gE").textContent=text||"";$("gR").checked=false;$("gA").checked=true;$("gAL").hidden=true;$("gP").value="";if(!text)$("gP").focus()}
+async function load(){
+ if(busy||!master)return;busy=true;tried=Date.now();const b=$("refresh"),g=gen;b.disabled=true;b.textContent="Checking…";
+ try{const box=await getBox(),v=g===gen&&await unlock(box,master);if(g!==gen)return;if(!box.saved)checked=Date.now();
+  if(!D||v.version!==D.version)show(v);arrived(!box.saved);lookOut();$("gate").hidden=true;
+  say(box.saved?(box.saved==="offline"?"Offline":"Could not update")+": showing the last prices saved on this device":"")}
+ catch(e){if(g!==gen)return;if(e instanceof OldFormat){forget();gate("Stocklist has been updated. Please enter your password again when you are online.")}
+  else if(e instanceof WrongKey){forget();gate("The password has changed. Please enter the new one.")}
+  else if(D)say(navigator.onLine===false?"Offline: these are the last loaded prices":"Could not update. These are the last loaded prices.");
+  else gate(navigator.onLine===false?"You are offline and nothing is saved on this device yet.":"The prices could not be loaded. Please try again in a minute.")}
+ status();busy=false;b.disabled=false;b.textContent=upd()}
+function forget(){gen++;busy=looking=false;$("refresh").disabled=false;$("refresh").textContent=upd();master=null;D=null;OPEN="";sent=[];keepSent();flash=null;rq=null;names=null;queue={};ready=null;$("bar").hidden=true;for(const i of["barG","barK","rG","rCp"])$(i).removeAttribute("href");for(const i of["barT","rT","rC","rNo","rE","rGr","rIx","tip"])$(i).textContent="";$("rNew").value=$("rQ").value="";$("job").textContent="";if($("dRq").open)$("dRq").close();$("hits").innerHTML="";try{localStorage.removeItem(KEYNAME)}catch(e){}
+ for(const i of["hd","bd","nt","ntB","asof","sub","bench","dates","show","cnt","sec","msg","warn"])$(i).innerHTML="";$("warn").hidden=true;$("q").value=""}
+$("refresh").onclick=load;
+$("gR").onchange=()=>{$("gAL").hidden=!$("gR").checked};
+for(const ev of["pointerdown","keydown"])addEventListener(ev,touch,{passive:true});
+$("lock").onclick=()=>{forget();S.q=S.sec=S.mv="";save();gate()};
+
+$("gF").onsubmit=async e=>{e.preventDefault();const p=$("gP").value;if(!p)return;const b=$("gB");b.disabled=true;b.textContent="Unlocking…";$("gE").textContent="";
+ try{const box=await getBox(),k=await fromPassword(p.trim());await unlock(box,k);master=k;
+  if($("gR").checked)try{localStorage.setItem(KEYNAME,JSON.stringify({k:to64(k),a:$("gA").checked,t:Date.now()}))}catch(x){}
+  $("gP").value="";await load()}
+ catch(x){gate(x instanceof WrongKey?"That password is not right.":x instanceof OldFormat?"Stocklist has been updated. Please connect to the internet and try again.":navigator.onLine===false?"You are offline and nothing is saved on this device yet.":"The prices could not be loaded. Please try again in a minute.")}
+ b.disabled=false;b.textContent="Unlock"};
+if(!window.crypto||!crypto.subtle){gate("This page can only be unlocked over a secure (https) address.");$("gB").disabled=$("gP").disabled=true}
+else(async()=>{const k=stored();if(k){try{master=un64(k.k);k.t=used;localStorage.setItem(KEYNAME,JSON.stringify(k))}catch(e){}}if(master&&master.length===32){load()}else gate();
+ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ setInterval(()=>{if(document.visibilityState!=="visible"||!master)return;
+  if(localStorage.getItem(KEYNAME)&&!stored()){forget();gate("Locked after 12 hours without use.");return}
+  status();if(Date.now()-tried>3e5)load()},15000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-tried>6e4)load()});
+ window.addEventListener("online",load)})();
+</script></body></html>
